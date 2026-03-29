@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Should Peter Get a New Job?</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;700&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0a0a0a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: 'Anton', sans-serif;
+    }
+
+    /* ── Spotlight beams ── */
+    .spotlights {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .beam {
+      position: absolute;
+      top: -10%;
+      width: 180px;
+      height: 120vh;
+      border-radius: 50% 50% 10% 10%;
+      opacity: 0.07;
+      animation: sweep 6s ease-in-out infinite alternate;
+    }
+    .beam:nth-child(1){ left:  5%; background: #ffe066; animation-delay: 0s;    transform-origin: top center; }
+    .beam:nth-child(2){ left: 20%; background: #ff9900; animation-delay: 1.2s;  transform-origin: top center; }
+    .beam:nth-child(3){ left: 40%; background: #ffe066; animation-delay: 0.6s;  transform-origin: top center; }
+    .beam:nth-child(4){ left: 60%; background: #ff9900; animation-delay: 1.8s;  transform-origin: top center; }
+    .beam:nth-child(5){ left: 75%; background: #ffe066; animation-delay: 0.3s;  transform-origin: top center; }
+    .beam:nth-child(6){ left: 90%; background: #ff9900; animation-delay: 1.5s;  transform-origin: top center; }
+    @keyframes sweep {
+      from { transform: rotate(-18deg); }
+      to   { transform: rotate( 18deg); }
+    }
+
+    /* ── Particle stars ── */
+    .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #ffe066;
+      animation: twinkle var(--d) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.1; transform: scale(0.6); }
+      to   { opacity: 0.9; transform: scale(1.2); }
+    }
+
+    /* ── Stage border glow ── */
+    .stage {
+      position: relative;
+      z-index: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 36px;
+      padding: 60px 50px 70px;
+      background: linear-gradient(160deg, #1a1208 0%, #0d0900 100%);
+      border: 4px solid #b8860b;
+      border-radius: 24px;
+      box-shadow:
+        0 0 40px 8px #c8960055,
+        0 0 100px 20px #ff990022,
+        inset 0 0 60px #1a100222;
+      max-width: 780px;
+      width: 92vw;
+    }
+
+    /* ── Marquee lights ring ── */
+    .bulb-row {
+      position: absolute;
+      display: flex;
+      gap: 0;
+      pointer-events: none;
+    }
+    .bulb-row.top    { top: -16px;    left: 30px; right: 30px; justify-content: space-between; }
+    .bulb-row.bottom { bottom: -16px; left: 30px; right: 30px; justify-content: space-between; }
+    .bulb-row.left   { left: -16px;   top: 30px;  bottom: 30px; flex-direction: column; justify-content: space-between; }
+    .bulb-row.right  { right: -16px;  top: 30px;  bottom: 30px; flex-direction: column; justify-content: space-between; }
+    .bulb {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #ffe066;
+      box-shadow: 0 0 8px 4px #ffe066;
+      animation: blink 1.2s step-start infinite;
+    }
+    .bulb:nth-child(even)  { animation-delay: 0.6s; }
+    .bulb:nth-child(3n)    { background: #ff6600; box-shadow: 0 0 8px 4px #ff6600; }
+    .bulb:nth-child(5n)    { background: #fff; box-shadow: 0 0 8px 4px #fffbe0; }
+    @keyframes blink {
+      0%,49% { opacity: 1; }
+      50%,100%{ opacity: 0.15; }
+    }
+
+    /* ── Show title ── */
+    .show-title {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(13px, 2.2vw, 18px);
+      letter-spacing: 6px;
+      color: #b8860b;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px #b8860b88;
+    }
+
+    /* ── Main question ── */
+    .question {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(34px, 7vw, 76px);
+      line-height: 1.05;
+      text-align: center;
+      color: #fff;
+      text-shadow:
+        0 0 20px #ffe06699,
+        0 0 60px #ff990055,
+        3px 3px 0px #b8860b;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .question .name {
+      color: #ffe066;
+      text-shadow:
+        0 0 20px #ffe066bb,
+        0 0 60px #ffaa0077,
+        3px 3px 0px #a06000;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      width: 80%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #b8860b, #ffe066, #b8860b, transparent);
+      box-shadow: 0 0 10px #ffe06688;
+    }
+
+    /* ── Briefcase buttons ── */
+    .choices {
+      display: flex;
+      gap: clamp(20px, 5vw, 60px);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .case-btn {
+      cursor: pointer;
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.15s ease;
+    }
+    .case-btn:hover  { transform: scale(1.07) translateY(-6px); }
+    .case-btn:active { transform: scale(0.97); }
+
+    .briefcase {
+      position: relative;
+      width: clamp(120px, 22vw, 190px);
+      height: clamp(90px, 16vw, 145px);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.2s;
+    }
+
+    /* handle */
+    .briefcase::before {
+      content: '';
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44%;
+      height: 20px;
+      border: 4px solid currentColor;
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      opacity: 0.9;
+    }
+
+.case-yes {
+      background: linear-gradient(145deg, #1a6e1a, #0d3d0d);
+      border: 3px solid #22cc22;
+      box-shadow: 0 0 30px #22cc2255, 0 8px 30px #00000088;
+      color: #22cc22;
+    }
+    .case-yes:hover { box-shadow: 0 0 60px #22ff2288, 0 12px 40px #00000088; }
+
+    .case-no {
+      background: linear-gradient(145deg, #6e1a1a, #3d0d0d);
+      border: 3px solid #dd2222;
+      box-shadow: 0 0 30px #cc222255, 0 8px 30px #00000088;
+      color: #dd2222;
+    }
+    .case-no:hover { box-shadow: 0 0 60px #ff222288, 0 12px 40px #00000088; }
+
+    .case-label {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(36px, 8vw, 64px);
+      letter-spacing: 4px;
+      text-shadow: 0 0 20px currentColor;
+    }
+    .case-yes .case-label { color: #66ff66; text-shadow: 0 0 20px #44ff4499; }
+    .case-no  .case-label { color: #ff6666; text-shadow: 0 0 20px #ff444499; }
+
+    .btn-text {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(20px, 3.5vw, 32px);
+      letter-spacing: 5px;
+      text-transform: uppercase;
+    }
+    .case-btn.yes-btn .btn-text { color: #66ff66; text-shadow: 0 0 12px #44ff4499; }
+    .case-btn.no-btn  .btn-text { color: #ff6666; text-shadow: 0 0 12px #ff444499; }
+
+    /* ── Result overlay ── */
+    #result-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 700;
+      background: rgba(0,0,0,0.88);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 30px;
+      animation: fadeIn 0.4s ease;
+    }
+    #result-overlay.show { display: flex; }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+    .result-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 60px 70px;
+      border-radius: 20px;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.3); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+    .result-box.yes-result {
+      background: linear-gradient(145deg, #0d2e0d, #0a1a0a);
+      border: 4px solid #22cc22;
+      box-shadow: 0 0 80px #22ff2299, 0 0 200px #22cc2244;
+    }
+    .result-box.no-result {
+      background: linear-gradient(145deg, #2e0d0d, #1a0a0a);
+      border: 4px solid #dd2222;
+      box-shadow: 0 0 80px #ff222299, 0 0 200px #cc222244;
+    }
+
+    .result-emoji { font-size: clamp(60px, 12vw, 100px); }
+
+    .result-word {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(70px, 18vw, 160px);
+      letter-spacing: 8px;
+      line-height: 1;
+    }
+    .yes-result .result-word { color: #66ff66; text-shadow: 0 0 40px #44ff44, 0 0 80px #22cc22; }
+    .no-result  .result-word { color: #ff6666; text-shadow: 0 0 40px #ff4444, 0 0 80px #cc2222; }
+
+    .result-sub {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(16px, 3vw, 26px);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+    .yes-result .result-sub { color: #aaffaa; }
+    .no-result  .result-sub { color: #ffaaaa; }
+
+    .play-again {
+      margin-top: 10px;
+      font-family: 'Anton', sans-serif;
+      font-size: 18px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #b8860b;
+      background: none;
+      border: 2px solid #b8860b;
+      padding: 12px 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 0 10px #b8860b44;
+    }
+    .play-again:hover {
+      background: #b8860b22;
+      box-shadow: 0 0 24px #b8860b99;
+      transform: scale(1.05);
+    }
+    .play-again:disabled {
+      color: #555;
+      border-color: #444;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+      background: none;
+      opacity: 0.45;
+    }
+    .play-again:disabled::after {
+      content: ' (close all windows first)';
+      font-size: 10px;
+      letter-spacing: 1px;
+      display: block;
+      color: #666;
+      margin-top: 4px;
+      font-family: 'Oswald', sans-serif;
+    }
+
+    /* ── CAPTCHA window ── */
+    .win-captcha {
+      border-radius: 8px 8px 4px 4px;
+      overflow: hidden;
+      box-shadow: 2px 2px 14px rgba(0,0,0,0.8), 0 0 0 1px #000;
+      font-family: 'Arial', sans-serif;
+      font-size: 12px;
+      min-width: 300px;
+      max-width: 360px;
+    }
+    .win-captcha .w-titlebar {
+      background: linear-gradient(180deg, #4a9ef5 0%, #2672de 50%, #1257b3 100%);
+      color: #fff;
+      padding: 5px 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+    }
+    .win-captcha .w-title { display: flex; align-items: center; gap: 6px; font-weight: bold; font-size: 12px; }
+    .win-captcha .w-close {
+      background: linear-gradient(180deg, #f55, #c00);
+      border: 1px solid #900; border-radius: 3px;
+      width: 21px; height: 21px; font-size: 13px; font-weight: bold;
+      cursor: pointer; color: #fff; line-height: 19px; text-align: center;
+      box-shadow: inset 0 1px rgba(255,255,255,0.4);
+    }
+    .win-captcha .w-body {
+      background: #f0f0f0;
+      padding: 14px 16px 10px;
+    }
+    .win-captcha .cap-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .win-captcha .cap-logo {
+      font-size: 28px; flex-shrink: 0;
+    }
+    .win-captcha .cap-title {
+      font-weight: bold; font-size: 13px; color: #222;
+    }
+    .win-captcha .cap-sub {
+      font-size: 10px; color: #666; margin-top: 2px;
+    }
+    .win-captcha .cap-checks {
+      display: flex; flex-direction: column; gap: 6px;
+      margin: 10px 0;
+      border: 1px solid #ccc; background: #fff;
+      padding: 10px 12px; border-radius: 4px;
+    }
+    .win-captcha .cap-checks label {
+      display: flex; align-items: flex-start; gap: 6px; cursor: pointer; font-size: 11px; color: #333; line-height: 1.4;
+    }
+    .win-captcha .cap-checks input { margin-top: 2px; flex-shrink: 0; }
+    .win-captcha .cap-branding {
+      font-size: 9px; color: #999; text-align: right; margin-top: 4px;
+    }
+    .win-captcha .w-footer {
+      background: #e0e0e0; padding: 8px 12px 10px;
+      display: flex; justify-content: center; gap: 8px;
+      border-top: 1px solid #ccc;
+    }
+    .win-captcha .w-btn {
+      background: linear-gradient(180deg, #f5f4ee, #dedbd0);
+      border: 1px solid #7a7a6e; border-radius: 3px;
+      padding: 4px 24px; font-size: 11px; cursor: pointer;
+      font-family: inherit;
+      box-shadow: inset 0 1px rgba(255,255,255,0.8);
+    }
+    .win-captcha .w-btn:hover { background: linear-gradient(180deg, #f0f4fc, #c5d7f5); border-color: #4a9ef5; }
+    .win-captcha .w-btn.primary { background: linear-gradient(180deg, #4a9ef5, #2672de); color: #fff; border-color: #1257b3; }
+    .win-captcha .w-btn.primary:hover { background: linear-gradient(180deg, #6ab4ff, #4a9ef5); }
+
+    /* ── Confetti canvas ── */
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+
+    /* ── Floating T&C buttons ── */
+    .tc-float {
+      position: fixed;
+      z-index: 480;
+      font-family: 'Anton', sans-serif;
+      letter-spacing: 3px;
+      color: #000;
+      background: linear-gradient(135deg, #ffe066, #ff9900);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 0 18px #ffe06688, 0 3px 12px #00000066;
+      animation: tcDrift var(--dd) ease-in-out infinite alternate;
+      white-space: nowrap;
+    }
+    .tc-float:hover { transform: scale(1.08); }
+    @keyframes tcDrift {
+      from { transform: translate(0, 0) rotate(var(--r1)); }
+      to   { transform: translate(var(--dx), var(--dy)) rotate(var(--r2)); }
+    }
+
+    /* ── T&C BANNER ── */
+    #tc-banner {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 500;
+      background: linear-gradient(135deg, #1a0d00, #0d0900);
+      border-top: 4px solid #ffe066;
+      box-shadow: 0 -6px 40px #ffe06644, 0 -2px 80px #ff990033;
+      padding: 18px 30px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      animation: bannerSlide 0.6s cubic-bezier(0.175,0.885,0.32,1.275) both;
+    }
+    @keyframes bannerSlide {
+      from { transform: translateY(100%); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+    #tc-banner.gone { animation: bannerLeave 0.4s ease forwards; }
+    @keyframes bannerLeave {
+      to { transform: translateY(120%); opacity: 0; }
+    }
+    .tc-text {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(22px, 4vw, 42px);
+      color: #fff;
+      letter-spacing: 3px;
+      text-shadow: 0 0 20px #ffe06699, 2px 2px 0 #b8860b;
+      line-height: 1.2;
+    }
+    .tc-text span { color: #ffe066; }
+    .tc-small {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      color: #b8860b88;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+    .tc-yes-btn {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(18px, 3vw, 28px);
+      letter-spacing: 5px;
+      color: #000;
+      background: linear-gradient(135deg, #ffe066, #ff9900);
+      border: none;
+      padding: 14px 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 30px #ffe06688, 0 4px 20px #00000088;
+      transition: transform 0.1s, box-shadow 0.1s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tc-yes-btn:hover { transform: scale(1.06); box-shadow: 0 0 50px #ffe066cc; }
+    .tc-yes-btn:active { transform: scale(0.95); }
+
+    /* ── COLOUR CHAOS FLASH ── */
+    .chaos-flash {
+      position: fixed; inset: 0; z-index: 9000;
+      pointer-events: none; opacity: 0;
+      animation: chaosFlash 0.4s ease-out forwards;
+    }
+    @keyframes chaosFlash {
+      0%   { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+
+    /* ── SCREEN SHAKE ── */
+    @keyframes screenShake {
+      0%,100% { transform: translate(0,0)      rotate(0deg);   }
+      10%     { transform: translate(-8px,-6px) rotate(-1deg);  }
+      20%     { transform: translate(10px,5px)  rotate(1.2deg); }
+      30%     { transform: translate(-6px,8px)  rotate(-0.8deg);}
+      40%     { transform: translate(8px,-4px)  rotate(0.6deg); }
+      50%     { transform: translate(-10px,6px) rotate(-1.2deg);}
+      60%     { transform: translate(6px,-8px)  rotate(0.9deg); }
+      70%     { transform: translate(-4px,4px)  rotate(-0.5deg);}
+      80%     { transform: translate(8px,6px)   rotate(1deg);   }
+      90%     { transform: translate(-6px,-4px) rotate(-0.7deg);}
+    }
+    body.shaking { animation: screenShake 0.55s ease both; }
+
+    /* ── FLASHBANG ── */
+    #flashbang {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #fff;
+      pointer-events: none;
+      opacity: 0;
+    }
+    #flashbang.bang {
+      animation: flashOut 0.6s ease-out forwards;
+    }
+    @keyframes flashOut {
+      0%   { opacity: 1; }
+      15%  { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+
+    /* ── Button press shake ── */
+    @keyframes btnShake {
+      0%,100% { transform: scale(1); }
+      20%     { transform: scale(0.92) rotate(-2deg); }
+      40%     { transform: scale(1.06) rotate(2deg); }
+      60%     { transform: scale(0.96) rotate(-1deg); }
+      80%     { transform: scale(1.03); }
+    }
+    .case-btn.shaking { animation: btnShake 0.35s ease both; }
+
+    /* ══════════════════════════════
+       ERROR WINDOWS (NO result)
+       ══════════════════════════════ */
+    .err-win {
+      position: fixed;
+      z-index: 800;
+      cursor: move;
+      user-select: none;
+      animation: errFadeIn 0.55s ease-out both;
+      min-width: 280px;
+      max-width: 340px;
+    }
+    @keyframes errFadeIn {
+      from { opacity: 0; transform: scale(0.94) translateY(12px); }
+      to   { opacity: 1; transform: scale(1)    translateY(0px);  }
+    }
+
+    /* ── Windows 95 style ── */
+    .win95 {
+      border: 3px solid #000;
+      box-shadow: inset -2px -2px #808080, inset 2px 2px #fff;
+      font-family: 'MS Sans Serif', 'Pixelated MS Sans Serif', Arial, sans-serif;
+      font-size: 11px;
+    }
+    .win95 .w-titlebar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff;
+      padding: 3px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 11px;
+    }
+    .win95 .w-titlebar .w-title { display: flex; align-items: center; gap: 4px; }
+    .win95 .w-titlebar .w-icon  { width: 14px; height: 14px; background: #ff0000; display: inline-block; }
+    .win95 .w-close {
+      background: #c0c0c0;
+      border: 1px solid; border-color: #fff #808080 #808080 #fff;
+      width: 16px; height: 14px; font-size: 10px; line-height: 12px;
+      cursor: pointer; text-align: center;
+    }
+    .win95 .w-body {
+      background: #c0c0c0;
+      padding: 14px 16px 12px;
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .win95 .w-icon-big { font-size: 30px; flex-shrink: 0; }
+    .win95 .w-msg { color: #000; line-height: 1.5; font-size: 11px; }
+    .win95 .w-footer {
+      background: #c0c0c0;
+      padding: 8px 12px;
+      display: flex; justify-content: center; gap: 8px;
+      border-top: 1px solid #808080;
+    }
+    .win95 .w-btn {
+      background: #c0c0c0;
+      border: 2px solid; border-color: #fff #808080 #808080 #fff;
+      padding: 2px 20px; font-size: 11px; cursor: pointer;
+      font-family: inherit;
+    }
+    .win95 .w-btn:active { border-color: #808080 #fff #fff #808080; }
+
+    /* ── Windows XP style ── */
+    .winxp {
+      border-radius: 8px 8px 4px 4px;
+      overflow: hidden;
+      box-shadow: 2px 2px 10px rgba(0,0,0,0.6);
+      font-family: 'Tahoma', 'Segoe UI', sans-serif;
+      font-size: 11px;
+    }
+    .winxp .w-titlebar {
+      background: linear-gradient(180deg, #4a9ef5 0%, #2672de 50%, #1257b3 100%);
+      color: #fff;
+      padding: 5px 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+    }
+    .winxp .w-title { display: flex; align-items: center; gap: 6px; font-weight: bold; font-size: 12px; }
+    .winxp .w-close {
+      background: linear-gradient(180deg, #f55, #c00);
+      border: 1px solid #900;
+      border-radius: 3px;
+      width: 21px; height: 21px; font-size: 13px; font-weight: bold;
+      cursor: pointer; color: #fff; line-height: 19px; text-align: center;
+      box-shadow: inset 0 1px rgba(255,255,255,0.4);
+    }
+    .winxp .w-body {
+      background: #ece9d8;
+      padding: 16px;
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .winxp .w-icon-big { font-size: 36px; flex-shrink: 0; }
+    .winxp .w-msg { color: #000; line-height: 1.6; }
+    .winxp .w-footer {
+      background: #ece9d8;
+      padding: 8px 12px 12px;
+      display: flex; justify-content: center; gap: 8px;
+      border-top: 1px solid #aca899;
+    }
+    .winxp .w-btn {
+      background: linear-gradient(180deg, #f5f4ee, #dedbd0);
+      border: 1px solid #7a7a6e;
+      border-radius: 3px;
+      padding: 4px 24px; font-size: 11px; cursor: pointer;
+      font-family: inherit;
+      box-shadow: inset 0 1px rgba(255,255,255,0.8);
+    }
+    .winxp .w-btn:hover { background: linear-gradient(180deg, #f0f4fc, #c5d7f5); border-color: #4a9ef5; }
+
+    /* ── macOS style ── */
+    .winmac {
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(0,0,0,0.3);
+      font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 13px;
+    }
+    .winmac .w-titlebar {
+      background: linear-gradient(180deg, #3a3a3c, #2c2c2e);
+      padding: 10px 14px 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .mac-dot {
+      width: 13px; height: 13px; border-radius: 50%; cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mac-close  { background: #ff5f57; border: 1px solid #e0443e; }
+    .mac-min    { background: #febc2e; border: 1px solid #d9a11a; }
+    .mac-max    { background: #28c840; border: 1px solid #1aae2e; }
+    .mac-title  { flex: 1; text-align: center; color: #ebebf599; font-size: 12px; margin-right: 36px; }
+    .winmac .w-body {
+      background: #1c1c1e;
+      padding: 20px 20px 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      text-align: center;
+    }
+    .winmac .w-icon-big { font-size: 42px; }
+    .winmac .w-msg-title { color: #fff; font-size: 14px; font-weight: 600; }
+    .winmac .w-msg-sub   { color: #ebebf5aa; font-size: 12px; line-height: 1.5; }
+    .winmac .w-footer {
+      background: #1c1c1e;
+      padding: 0 20px 18px;
+      display: flex; justify-content: center; gap: 10px;
+    }
+    .winmac .w-btn {
+      background: #0a84ff;
+      border: none; border-radius: 8px;
+      padding: 7px 22px; font-size: 13px; font-weight: 500;
+      cursor: pointer; color: #fff;
+    }
+    .winmac .w-btn.secondary {
+      background: #3a3a3c; color: #ebebf5;
+    }
+
+    /* ══════════════════════════════
+       MOBILE RESPONSIVE
+       ══════════════════════════════ */
+    @media (max-width: 640px) {
+      body { overflow-y: auto; }
+
+      .stage {
+        padding: 44px 14px 52px;
+        gap: 20px;
+        width: 97vw;
+        border-radius: 16px;
+      }
+
+      .show-title { font-size: 11px; letter-spacing: 3px; }
+
+      .question { font-size: clamp(24px, 7.5vw, 38px); }
+
+      .choices { gap: 14px; }
+
+      .briefcase {
+        width: clamp(100px, 38vw, 148px);
+        height: clamp(74px, 29vw, 112px);
+      }
+      .case-label { font-size: clamp(24px, 9vw, 40px); }
+      .btn-text   { font-size: clamp(15px, 5vw, 22px); }
+
+      /* Result overlay */
+      .result-box  { padding: 28px 18px; }
+      .result-word { font-size: clamp(52px, 17vw, 96px); }
+      .result-sub  { font-size: clamp(12px, 3.5vw, 18px); letter-spacing: 1px; }
+
+      /* Error windows */
+      .err-win     { min-width: 0; max-width: 90vw; width: 90vw; }
+      .win95, .winxp { font-size: 10px; }
+      .winmac        { font-size: 11px; }
+      .w-icon-big  { font-size: 22px !important; }
+      .w-msg       { font-size: 10px !important; line-height: 1.4 !important; }
+      .w-msg-title { font-size: 12px !important; }
+      .w-msg-sub   { font-size: 10px !important; }
+      .w-btn       { padding: 4px 14px !important; font-size: 10px !important; }
+      .w-body      { padding: 10px 12px 8px !important; gap: 8px !important; }
+      .w-footer    { padding: 6px 10px 8px !important; gap: 6px !important; }
+
+      /* T&C banner */
+      #tc-banner {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 14px 16px;
+        gap: 10px;
+      }
+      .tc-text      { font-size: clamp(16px, 5.5vw, 26px); }
+      .tc-yes-btn   { width: 100%; font-size: clamp(16px, 4.5vw, 22px); padding: 12px; text-align: center; }
+
+      /* Floating TC buttons — smaller on mobile */
+      .tc-float { font-size: 9px !important; padding: 5px 10px !important; border-radius: 6px; }
+
+      /* Music btn */
+      #music-btn { font-size: 10px; padding: 6px 10px; }
+
+      /* Play again */
+      .play-again { font-size: 14px; padding: 10px 24px; }
+    }
+
+    @media (max-width: 380px) {
+      .stage   { padding: 38px 10px 46px; }
+      .question { font-size: clamp(20px, 6.5vw, 28px); }
+      .choices { gap: 8px; }
+    }
+
+    /* ══ PETER SPECIAL — Windows Media Player Window ══ */
+    #wmp-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 1800;
+      background: rgba(0,0,0,0.88);
+    }
+    #wmp-overlay.show { display: block; }
+
+    #wmp-window {
+      position: fixed;
+      z-index: 1900;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(660px, 95vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0e0e1c;
+      border: 2px solid #5a5a9a;
+      border-radius: 10px 10px 6px 6px;
+      box-shadow: 0 0 0 1px #000, 0 30px 80px rgba(0,0,0,0.97), 0 0 60px #220033cc;
+      font-family: 'Tahoma', 'Segoe UI', sans-serif;
+      display: none;
+    }
+    #wmp-window.show {
+      display: block;
+      animation: wmpAppear 0.75s cubic-bezier(0.175,0.885,0.32,1.1) both;
+    }
+    @keyframes wmpAppear {
+      from { opacity: 0; transform: translate(-50%, -46%) scale(0.90); }
+      to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    .wmp-titlebar {
+      background: linear-gradient(180deg, #2a2a5a 0%, #151530 100%);
+      padding: 7px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #3a3a6a;
+      cursor: move;
+      user-select: none;
+    }
+    .wmp-title-left {
+      display: flex; align-items: center; gap: 8px;
+      color: #aaaaee; font-size: 12px; font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .wmp-title-icon { font-size: 15px; }
+    .wmp-close-btn {
+      background: #7a0000; border: 1px solid #cc2222; border-radius: 3px;
+      color: #fff; font-size: 11px; width: 20px; height: 18px;
+      cursor: pointer; line-height: 17px; text-align: center;
+    }
+    .wmp-close-btn:hover { background: #cc0000; }
+    .wmp-body {
+      background: linear-gradient(180deg, #0a0a18 0%, #0d0d20 100%);
+      padding: 28px 30px 22px;
+      display: flex; flex-direction: column; align-items: center; gap: 18px;
+      text-align: center;
+    }
+    .wmp-gravestone {
+      font-size: clamp(56px, 11vw, 86px);
+      animation: floatGrave 2.4s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 22px #66000088);
+    }
+    @keyframes floatGrave {
+      from { transform: translateY(0px) rotate(-1deg); }
+      to   { transform: translateY(-14px) rotate(1deg); }
+    }
+    .wmp-rose {
+      font-size: clamp(28px, 5vw, 38px);
+      animation: wiltRose 3.5s ease-in-out infinite alternate;
+    }
+    @keyframes wiltRose {
+      from { transform: rotate(-6deg) scale(1);   opacity: 0.9; }
+      to   { transform: rotate(5deg)  scale(0.85); opacity: 0.45; }
+    }
+    .wmp-typing-text {
+      font-family: 'Courier New', monospace;
+      font-size: clamp(13px, 2.8vw, 17px);
+      color: #cccc88;
+      letter-spacing: 0.5px;
+      text-shadow: 0 0 12px #aaaa4466;
+      min-height: 1.6em;
+    }
+    .wmp-cursor {
+      display: inline-block;
+      animation: blink-cursor 0.7s step-start infinite;
+      color: #cccc88;
+    }
+    @keyframes blink-cursor { 0%,49%{ opacity:1; } 50%,100%{ opacity:0; } }
+    .wmp-blurb {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(11px, 2.2vw, 13px);
+      color: #8888aa;
+      line-height: 1.8;
+      max-width: 520px;
+      opacity: 0;
+      transition: opacity 1.8s ease;
+      text-align: center;
+      padding: 0 6px;
+    }
+    .wmp-blurb.visible { opacity: 1; }
+    .wmp-vis-bar {
+      display: flex; gap: 2px; align-items: flex-end;
+      height: 32px;
+    }
+    .wmp-vis-bar span {
+      display: inline-block;
+      width: 4px;
+      background: linear-gradient(180deg, #8888ff, #3333aa);
+      border-radius: 2px 2px 0 0;
+      animation: visPulse var(--vd) ease-in-out infinite alternate;
+    }
+    @keyframes visPulse {
+      from { height: 4px; opacity: 0.4; }
+      to   { height: var(--vh); opacity: 1; }
+    }
+    .wmp-track-name {
+      font-family: 'Courier New', monospace;
+      font-size: 10px; color: #5555aa; letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .wmp-progress-wrap {
+      width: 100%; background: #06060f;
+      border: 1px solid #2a2a4a; border-radius: 3px;
+      height: 5px; overflow: hidden;
+    }
+    .wmp-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3333aa, #8888ff);
+      width: 0%;
+      transition: width 0.8s linear;
+    }
+    .wmp-time-row {
+      display: flex; justify-content: space-between; margin-top: 3px;
+    }
+    .wmp-time {
+      font-family: 'Courier New', monospace;
+      font-size: 10px; color: #4444aa; letter-spacing: 1px;
+    }
+    .wmp-controls {
+      display: flex; gap: 18px; align-items: center;
+      color: #5555aa; font-size: 20px; margin-top: 2px;
+    }
+    .wmp-controls span { cursor: default; transition: color 0.15s; }
+    .wmp-controls span:hover { color: #aaaaff; }
+
+    /* ── Music toggle button ── */
+    #music-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 200;
+      font-family: 'Anton', sans-serif;
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: #b8860b;
+      background: rgba(0,0,0,0.75);
+      border: 2px solid #b8860b66;
+      padding: 9px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    #music-btn:hover { border-color: #b8860b; box-shadow: 0 0 14px #b8860b77; }
+    #music-btn.active { color: #ffe066; border-color: #ffe066aa; box-shadow: 0 0 14px #ffe06644; }
+  </style>
+</head>
+<body>
+
+  <!-- Flashbang overlay -->
+  <div id="flashbang"></div>
+
+  <!-- T&C Banner -->
+  <div id="tc-banner">
+    <div>
+      <div class="tc-text">⚠️ &nbsp; ACCEPT ALL <span>T's &amp; C's</span> &nbsp; ⚠️</div>
+      <div class="tc-small">BY CLICKING YES YOU AGREE TO EVERYTHING. NO EXCEPTIONS. EVER.</div>
+    </div>
+    <button class="tc-yes-btn" onclick="acceptTC(this)">✅ &nbsp; YES</button>
+  </div>
+
+  <!-- Music toggle -->
+  <button id="music-btn" onclick="toggleMusic()">🎵 MUSIC ON</button>
+
+  <!-- Spotlights -->
+  <div class="spotlights">
+    <div class="beam"></div><div class="beam"></div><div class="beam"></div>
+    <div class="beam"></div><div class="beam"></div><div class="beam"></div>
+  </div>
+
+  <!-- Twinkling stars -->
+  <div class="stars" id="stars"></div>
+
+  <!-- Confetti canvas -->
+  <canvas id="confetti"></canvas>
+
+  <!-- Main stage -->
+  <div class="stage">
+
+    <!-- Marquee bulbs -->
+    <div class="bulb-row top"    id="bulbs-top"></div>
+    <div class="bulb-row bottom" id="bulbs-bot"></div>
+    <div class="bulb-row left"   id="bulbs-left"></div>
+    <div class="bulb-row right"  id="bulbs-right"></div>
+
+    <p class="show-title">🎰 &nbsp; The Big Decision &nbsp; 🎰</p>
+
+    <h1 class="question">
+      Should&nbsp;<span class="name">Peter</span><br>
+      get a new job?
+    </h1>
+
+    <div class="divider"></div>
+
+    <div class="choices">
+
+      <button class="case-btn yes-btn"
+              onmouseenter="playHover()"
+              onclick="triggerBang(this); reveal('yes')">
+        <div class="briefcase case-yes">
+          <span class="case-label">YES</span>
+        </div>
+        <span class="btn-text">YES</span>
+      </button>
+
+      <button class="case-btn no-btn"
+              onmouseenter="playHover()"
+              onclick="triggerBang(this); reveal('no')">
+        <div class="briefcase case-no">
+          <span class="case-label">NO</span>
+        </div>
+        <span class="btn-text">NO</span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Peter Special — WMP Overlay -->
+  <div id="wmp-overlay" onclick=""></div>
+  <div id="wmp-window">
+    <div class="wmp-titlebar" id="wmp-titlebar">
+      <div class="wmp-title-left">
+        <span class="wmp-title-icon">🎵</span>
+        <span>Windows Media Player</span>
+      </div>
+      <button class="wmp-close-btn" onclick="closeWMP()">✕</button>
+    </div>
+    <div class="wmp-body">
+      <div class="wmp-gravestone">🪦</div>
+      <div class="wmp-rose">🥀</div>
+      <div class="wmp-typing-text" id="wmp-typing"><span class="wmp-cursor" id="wmp-cursor">|</span></div>
+      <div class="wmp-blurb" id="wmp-blurb">
+        Peter had every opportunity. The job market beckoned. His colleagues whispered. The universe
+        itself placed the YES button right there — illuminated in green, glowing with possibility,
+        practically begging to be pressed. And yet... here we are. Again. In the red. Choosing NO
+        with the quiet confidence of someone who has never once Googled "career change".
+        We are not angry, Peter. We are not even surprised. We are simply, profoundly,
+        cosmically disappointed. The rose has wilted. The gravestone has been engraved.
+        The violin plays on. We wish you well in your future of saying no to things. 🥀
+      </div>
+      <div style="width:100%;padding:0 4px;">
+        <div class="wmp-vis-bar" id="wmp-vis"></div>
+        <div class="wmp-track-name" style="margin-top:10px;">♪ &nbsp; PETER'S REQUIEM &nbsp;—&nbsp; SAD VIOLIN IN D MINOR</div>
+        <div class="wmp-progress-wrap" style="margin-top:6px;">
+          <div class="wmp-progress-fill" id="wmp-progress"></div>
+        </div>
+        <div class="wmp-time-row">
+          <span class="wmp-time" id="wmp-time-cur">0:00</span>
+          <span class="wmp-time">3:47</span>
+        </div>
+      </div>
+      <div class="wmp-controls">
+        <span title="Previous">⏮</span>
+        <span title="Rewind">⏪</span>
+        <span title="Pause" id="wmp-play-btn">⏸</span>
+        <span title="Fast Forward">⏩</span>
+        <span title="Next">⏭</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result overlay -->
+  <div id="result-overlay">
+    <div id="result-box" class="result-box">
+      <div class="result-emoji" id="result-emoji"></div>
+      <div class="result-word"  id="result-word"></div>
+      <div class="result-sub"   id="result-sub"></div>
+      <button class="play-again" onclick="reset()">↩ &nbsp; CHOOSE AGAIN</button>
+    </div>
+  </div>
+
+  <script>
+    /* ══════════════════════════════════════════
+       WEB AUDIO ENGINE — all sounds synthesized
+       ══════════════════════════════════════════ */
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function getAC() {
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    /* master compressor so nothing clips */
+    function getMaster() {
+      const ac = getAC();
+      if (!getMaster._node) {
+        const c = ac.createDynamicsCompressor();
+        c.connect(ac.destination);
+        getMaster._node = c;
+      }
+      return getMaster._node;
+    }
+
+    /* ── Helper: play one sine/sawtooth/square note ── */
+    function note(freq, type, startT, dur, peakGain, dest) {
+      const ac   = getAC();
+      const osc  = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startT);
+      gain.gain.setValueAtTime(0, startT);
+      gain.gain.linearRampToValueAtTime(peakGain, startT + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+      osc.connect(gain); gain.connect(dest);
+      osc.start(startT); osc.stop(startT + dur + 0.05);
+    }
+
+    /* ── Helper: noise burst (for drums / buzzer texture) ── */
+    function noiseBurst(startT, dur, lpFreq, peakGain, dest) {
+      const ac  = getAC();
+      const len = Math.ceil(ac.sampleRate * dur);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const d   = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1);
+      const src    = ac.createBufferSource();
+      src.buffer   = buf;
+      const filt   = ac.createBiquadFilter();
+      filt.type    = 'lowpass';
+      filt.frequency.value = lpFreq;
+      const gain   = ac.createGain();
+      gain.gain.setValueAtTime(peakGain, startT);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+      src.connect(filt); filt.connect(gain); gain.connect(dest);
+      src.start(startT); src.stop(startT + dur + 0.05);
+    }
+
+    /* ── 1. HOVER tick ── */
+    function playHover() {
+      const ac   = getAC();
+      const dest = getMaster();
+      const t    = ac.currentTime;
+      note(900, 'sine', t, 0.07, 0.12, dest);
+    }
+
+    /* ── 2. CASE CLICK thud ── */
+    function playThud() {
+      const ac   = getAC();
+      const dest = getMaster();
+      const t    = ac.currentTime;
+      /* low kick-style thud */
+      const osc  = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type   = 'sine';
+      osc.frequency.setValueAtTime(180, t);
+      osc.frequency.exponentialRampToValueAtTime(40, t + 0.18);
+      gain.gain.setValueAtTime(0.9, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      osc.connect(gain); gain.connect(dest);
+      osc.start(t); osc.stop(t + 0.25);
+      /* snap transient */
+      noiseBurst(t, 0.04, 3000, 0.4, dest);
+    }
+
+    /* ── 3. YES FANFARE ── */
+    function playYesFanfare() {
+      const ac   = getAC();
+      const dest = getMaster();
+      const t    = ac.currentTime;
+
+      /* rapid drum-roll buildup */
+      for (let i = 0; i < 10; i++) {
+        const dt = t + i * 0.045 * (1 - i * 0.04);
+        noiseBurst(dt, 0.06, 250, 0.35 + i * 0.03, dest);
+      }
+      const rollEnd = t + 0.38;
+
+      /* triumphant ascending brass notes: C5-E5-G5-C6 */
+      const fanfare = [523, 659, 784, 1047];
+      fanfare.forEach((freq, i) => {
+        const ft = rollEnd + i * 0.11;
+        note(freq,     'sawtooth', ft, 0.45, 0.28, dest);
+        note(freq * 2, 'sine',     ft, 0.40, 0.08, dest); /* octave shimmer */
+      });
+
+      /* big final chord ding */
+      const chordT = rollEnd + fanfare.length * 0.11;
+      [523, 659, 784, 1047].forEach(f => {
+        note(f, 'sawtooth', chordT, 1.2, 0.22, dest);
+      });
+      /* sparkle on top */
+      note(2093, 'sine', chordT, 0.9, 0.15, dest);
+    }
+
+    /* ── 4. NO BUZZER — BZZZT + full "wah wah waaah" trombone ── */
+    function playNoBuzzer() {
+      const ac   = getAC();
+      const dest = getMaster();
+      const t    = ac.currentTime;
+
+      /* harsh square-wave BZZZT */
+      const osc  = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type   = 'square';
+      osc.frequency.setValueAtTime(220, t);
+      osc.frequency.setValueAtTime(220, t + 0.50);
+      osc.frequency.exponentialRampToValueAtTime(55, t + 0.70);
+      gain.gain.setValueAtTime(0.0,  t);
+      gain.gain.linearRampToValueAtTime(0.45, t + 0.03);
+      gain.gain.setValueAtTime(0.45, t + 0.50);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
+      osc.connect(gain); gain.connect(dest);
+      osc.start(t); osc.stop(t + 0.8);
+      noiseBurst(t, 0.55, 400, 0.12, dest); /* grit layer */
+
+      /* classic "wah wah waaah" trombone — 3 descending notes */
+      const wahData = [
+        { freq: 466, startOff: 0.80, dur: 0.38, vibRate: 5.5 },  /* wah  */
+        { freq: 370, startOff: 1.20, dur: 0.38, vibRate: 5.5 },  /* wah  */
+        { freq: 277, startOff: 1.60, dur: 0.80, vibRate: 4.0 },  /* waaah */
+      ];
+      wahData.forEach(({ freq, startOff, dur, vibRate }) => {
+        const wt   = t + startOff;
+        const wOsc = ac.createOscillator();
+        const wLfo = ac.createOscillator();
+        const wMod = ac.createGain();
+        const wFilt= ac.createBiquadFilter();
+        const wGain= ac.createGain();
+
+        /* sawtooth body */
+        wOsc.type = 'sawtooth';
+        wOsc.frequency.value = freq;
+
+        /* vibrato LFO on frequency */
+        wLfo.type = 'sine'; wLfo.frequency.value = vibRate;
+        wMod.gain.value = freq * 0.04;
+        wLfo.connect(wMod); wMod.connect(wOsc.frequency);
+
+        /* wah filter — bandpass sweep */
+        wFilt.type = 'bandpass';
+        wFilt.frequency.setValueAtTime(800, wt);
+        wFilt.frequency.linearRampToValueAtTime(300, wt + dur);
+        wFilt.Q.value = 3;
+
+        /* amplitude envelope */
+        wGain.gain.setValueAtTime(0,    wt);
+        wGain.gain.linearRampToValueAtTime(0.38, wt + 0.05);
+        wGain.gain.setValueAtTime(0.38, wt + dur - 0.12);
+        wGain.gain.exponentialRampToValueAtTime(0.0001, wt + dur);
+
+        wOsc.connect(wFilt); wFilt.connect(wGain); wGain.connect(dest);
+        wLfo.start(wt); wOsc.start(wt);
+        wLfo.stop(wt + dur + 0.05); wOsc.stop(wt + dur + 0.05);
+      });
+    }
+
+    /* ── 5. RESET click ── */
+    function playReset() {
+      const ac   = getAC();
+      const dest = getMaster();
+      const t    = ac.currentTime;
+      note(400, 'sine', t,       0.08, 0.18, dest);
+      note(300, 'sine', t + 0.06, 0.08, 0.12, dest);
+    }
+
+    /* ══════════════════════════════════════════
+       BACKGROUND MUSIC — Deal or No Deal style
+       Original tension loop, cranked to 175 BPM
+       ══════════════════════════════════════════ */
+    const BPM_MUSIC  = 175;               // original style but MUCH faster
+    let   musicSpeed = 1.0;
+    let   STEP_DUR_M = (60 / BPM_MUSIC) / 4;
+    const LOOK_AHEAD = 0.12;
+    const SCHED_MS   = 40;
+    const LOOP_STEPS = 32;
+
+    let musicOn      = false;
+    let musicTimer   = null;
+    let seqStep      = 0;
+    let nextNoteTime = 0;
+
+    /* ── Note table (original Am key) ── */
+    const Q = {
+      E2:82.41, F2:87.31, G2:98.00, A2:110.00,
+      C3:130.81, D3:146.83, E3:164.81, F3:174.61, G3:196.00,
+      A3:220.00, B3:246.94,
+      C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00,
+      A4:440.00, B4:493.88,
+      C5:523.25, D5:587.33, E5:659.25, F5:698.46,
+      A5:880.00,
+    };
+    const __ = 0;
+
+    /* ── Original patterns (2 bars, Am key) ── */
+    const PAT_KICK = [
+      1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0,
+      1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,1,0,
+    ];
+    const PAT_SNARE = [
+      0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0,
+      0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0,
+    ];
+    const PAT_HATC = [
+      1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0,
+      1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0,
+    ];
+    const PAT_HATO = [
+      0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,0,0,
+      0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0,
+    ];
+    /* chord progression: Am | F-G-Am-E */
+    const PAT_808 = [
+      Q.A2,__,Q.A2,__, Q.A2,__,Q.A2,__, Q.A2,__,Q.A2,__, Q.A2,__,Q.A2,__,
+      Q.F2,__,Q.F2,__, Q.G2,__,Q.G2,__, Q.A2,__,Q.A2,__, Q.E2,__,Q.E2,__,
+    ];
+    const PAT_MEL = [
+      Q.A4,__,__,__, Q.E4,__,__,__, Q.A4,__,Q.C5,__, Q.E5,__,__,__,
+      Q.A5,__,__,__, Q.F5,__,Q.E5,__, Q.D5,__,Q.C5,__, Q.B4,__,Q.A4,__,
+    ];
+    const STABS = {
+       0: [Q.A3, Q.E4, Q.A4],
+      16: [Q.F3, Q.A3, Q.C4],
+      20: [Q.G3, Q.B3, Q.D4],
+      24: [Q.A3, Q.E4, Q.A4],
+      28: [Q.E3, Q.B3, Q.E4],
+    };
+
+    /* ── Original drum synthesisers ── */
+    function schedKick(t) {
+      const ac = getAC(), d = getMaster();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(160, t);
+      o.frequency.exponentialRampToValueAtTime(35, t + 0.15);
+      g.gain.setValueAtTime(1.0, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.20);
+      o.connect(g); g.connect(d); o.start(t); o.stop(t + 0.22);
+    }
+    function schedSnare(t) {
+      const ac = getAC(), d = getMaster();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle'; o.frequency.value = 220;
+      g.gain.setValueAtTime(0.25, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+      o.connect(g); g.connect(d); o.start(t); o.stop(t + 0.15);
+      noiseBurst(t, 0.14, 7000, 0.45, d);
+    }
+    function schedHatC(t) { noiseBurst(t, 0.04, 9000, 0.12, getMaster()); }
+    function schedHatO(t) { noiseBurst(t, 0.18, 9500, 0.18, getMaster()); }
+    function sched808(freq, t) {
+      const ac = getAC(), d = getMaster();
+      const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+      o.type = 'sawtooth'; o.frequency.value = freq;
+      f.type = 'lowpass'; f.frequency.value = 280;
+      g.gain.setValueAtTime(0.55, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + STEP_DUR_M * 1.9);
+      o.connect(f); f.connect(g); g.connect(d); o.start(t); o.stop(t + STEP_DUR_M * 2.1);
+    }
+    function schedMelody(freq, t) {
+      const ac = getAC(), d = getMaster();
+      const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+      o.type = 'sawtooth'; o.frequency.value = freq;
+      f.type = 'lowpass'; f.frequency.value = 1800;
+      g.gain.setValueAtTime(0.20, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + STEP_DUR_M * 3.6);
+      o.connect(f); f.connect(g); g.connect(d); o.start(t); o.stop(t + STEP_DUR_M * 4);
+    }
+    function schedStab(freqs, t) {
+      const ac = getAC(), d = getMaster();
+      freqs.forEach(freq => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sawtooth'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.setValueAtTime(0.14, t + 0.07);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+        o.connect(g); g.connect(d); o.start(t); o.stop(t + 0.32);
+      });
+    }
+
+    /* ── Main scheduler loop ── */
+    function scheduleMusic() {
+      const ac = getAC();
+      while (nextNoteTime < ac.currentTime + LOOK_AHEAD) {
+        const t = nextNoteTime, s = seqStep;
+        if (PAT_KICK[s])  schedKick(t);
+        if (PAT_SNARE[s]) schedSnare(t);
+        if (PAT_HATC[s])  schedHatC(t);
+        if (PAT_HATO[s])  schedHatO(t);
+        if (PAT_808[s])   sched808(PAT_808[s], t);
+        if (PAT_MEL[s])   schedMelody(PAT_MEL[s], t);
+        if (STABS[s])     schedStab(STABS[s], t);
+        nextNoteTime += STEP_DUR_M;
+        seqStep = (seqStep + 1) % LOOP_STEPS;
+      }
+    }
+
+    function startMusic() {
+      const ac = getAC();
+      seqStep      = 0;
+      nextNoteTime = ac.currentTime + 0.1;
+      musicOn      = true;
+      const btn = document.getElementById('music-btn');
+      if (btn) { btn.textContent = '🔇 MUSIC OFF'; btn.classList.add('active'); }
+      musicTimer = setInterval(scheduleMusic, SCHED_MS);
+      scheduleMusic();
+    }
+    function stopMusic() {
+      musicOn = false;
+      clearInterval(musicTimer); musicTimer = null;
+      const btn = document.getElementById('music-btn');
+      if (btn) { btn.textContent = '🎵 MUSIC ON'; btn.classList.remove('active'); }
+    }
+    function toggleMusic() { if (musicOn) stopMusic(); else startMusic(); }
+
+    /* ── Spawn floating T&C buttons scattered across the screen ── */
+    function spawnFloatingTCButtons() {
+      const labels = [
+        'ACCEPT T&C', '✅ AGREE NOW', 'YES I ACCEPT',
+        'CLICK TO AGREE', '📜 ACCEPT ALL', 'I AGREE',
+        '⚠️ ACCEPT', 'TERMS: YES',
+      ];
+      const mobile = window.innerWidth < 640;
+      /* On mobile: hug the top/bottom edges so they don't cover the stage.
+         On desktop: scatter freely */
+      const positions = mobile ? [
+        { top:'2vh',  left:'2vw'  }, { top:'2vh',  right:'2vw' },
+        { top:'8vh',  left:'30vw' }, { bottom:'22vh', left:'2vw'  },
+        { bottom:'22vh', right:'2vw' }, { top:'14vh', right:'2vw' },
+        { bottom:'14vh', left:'28vw' }, { top:'2vh', left:'52vw' },
+      ] : null;
+
+      for (let i = 0; i < 8; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'tc-float';
+        btn.textContent = labels[i];
+        btn.style.fontSize = mobile ? '9px' : (10 + (i % 3) * 2) + 'px';
+        btn.style.padding  = mobile ? '5px 10px' : '7px ' + (14 + (i % 3) * 6) + 'px';
+        if (mobile && positions[i]) {
+          Object.entries(positions[i]).forEach(([k, v]) => btn.style[k] = v);
+        } else {
+          btn.style.left = (4 + Math.random() * 88) + 'vw';
+          btn.style.top  = (4 + Math.random() * 78) + 'vh';
+        }
+        btn.style.setProperty('--dd', (1.8 + Math.random() * 2.5).toFixed(1) + 's');
+        btn.style.setProperty('--dx', ((Math.random() * 24) - 12).toFixed(0) + 'px');
+        btn.style.setProperty('--dy', ((Math.random() * 24) - 12).toFixed(0) + 'px');
+        btn.style.setProperty('--r1', ((Math.random() * 8) - 4).toFixed(1) + 'deg');
+        btn.style.setProperty('--r2', ((Math.random() * 8) - 4).toFixed(1) + 'deg');
+        btn.onclick = () => acceptTC(btn);
+        document.body.appendChild(btn);
+      }
+    }
+
+    /* ── Initialise AudioContext + auto-start music on first gesture ── */
+    /* Pre-mark button as active so it looks "on" before first click */
+    document.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('music-btn');
+      if (btn) { btn.textContent = '🔇 MUSIC OFF'; btn.classList.add('active'); }
+      spawnFloatingTCButtons();
+    });
+    document.addEventListener('pointerdown', () => {
+      getAC();
+      if (!musicOn) startMusic();
+    }, { once: true });
+
+    /* ══════════════════════════════════════════
+       ERROR WINDOWS (shown when NO is selected)
+       ══════════════════════════════════════════ */
+    const ERROR_DIALOGS = [
+      {
+        style: 'win95',
+        title: '⚠ System Error',
+        icon: '🚫',
+        msg: 'Wrong choice detected.\nPlease make a better decision\nand try again.',
+        btn: 'OK',
+      },
+      {
+        style: 'winxp',
+        title: 'Invalid Decision',
+        icon: '⛔',
+        msg: 'Windows has encountered an invalid life decision.\nWould you like to find a new job?',
+        btn: 'Yes',
+        btn2: 'Also Yes',
+      },
+      {
+        style: 'win95',
+        title: '🗑 Recycle Bin',
+        icon: '🗑️',
+        msg: '"NO" has been moved to\nthe Recycle Bin. This was wrong.',
+        btn: 'OK',
+      },
+      {
+        style: 'winxp',
+        title: 'Critical Error — DONOD.exe',
+        icon: '💥',
+        msg: 'FATAL: Terrible life decision.\nApplication "Stay at Job"\nhas stopped working.',
+        btn: 'Close',
+        btn2: 'Send Error Report',
+      },
+      {
+        style: 'winmac',
+        title: '"Life.app" wants to warn you',
+        icon: '⚠️',
+        msgTitle: 'Are you absolutely sure?',
+        msgSub: 'This decision cannot be undone.\nFind a new job, mate. Seriously.',
+        btn: 'Get New Job',
+        btn2: 'Cancel',
+      },
+      {
+        style: 'winmac',
+        title: 'Finder',
+        icon: '🍎',
+        msgTitle: 'macOS Catalina',
+        msgSub: '"NO.app" is damaged and can\'t\nbe opened. You should eject it.',
+        btn: 'Eject',
+        btn2: 'Move to Trash',
+      },
+      {
+        style: 'win95',
+        title: '💾 Low Disk Space',
+        icon: '💾',
+        msg: 'Your career drive is almost full.\nDelete "CurrentJob.exe" to\nfree up life space.',
+        btn: 'Free Up Space',
+        btn2: 'Ignore (Bad Idea)',
+      },
+      {
+        style: 'winxp',
+        title: 'Windows Update',
+        icon: '🔄',
+        msg: 'Update available:\nFind New Job v2.0\n\nThis update is CRITICAL.\nInstall now?',
+        btn: 'Install Now',
+        btn2: 'Remind Me Never',
+      },
+      {
+        style: 'win95',
+        title: '📧 Outlook Express',
+        icon: '📧',
+        msg: 'You have 47 unread job offers.\nYou have ignored all of them.\nShame.',
+        btn: 'Read Them',
+      },
+      {
+        style: 'winxp',
+        title: 'Task Manager',
+        icon: '📊',
+        msg: 'Process: Career.exe\nStatus: NOT RESPONDING\n\nEnd task?',
+        btn: 'End Task',
+        btn2: 'Wait (Forever)',
+      },
+      {
+        style: 'winmac',
+        title: 'Siri',
+        icon: '🎙️',
+        msgTitle: 'I found this for you',
+        msgSub: 'I found 47 new jobs near Peter.\nShall I apply to all of them?',
+        btn: 'Yes Please Siri',
+        btn2: 'No (Wrong Again)',
+      },
+      {
+        style: 'winmac',
+        title: 'Screen Time',
+        icon: '⏱️',
+        msgTitle: 'Weekly Report',
+        msgSub: '0 minutes spent job hunting.\n47 hours spent choosing "NO".\nPeter, we need to talk.',
+        btn: 'Set Limits',
+        btn2: 'Ignore',
+      },
+    ];
+
+    let activeErrors = [];
+
+    function buildWin95(cfg, x, y) {
+      const w = document.createElement('div');
+      w.className = 'err-win win95';
+      w.style.left = x + 'px'; w.style.top = y + 'px';
+      w.innerHTML = `
+        <div class="w-titlebar">
+          <span class="w-title"><span class="w-icon"></span>${cfg.title}</span>
+          <span class="w-close" onclick="closeErrWin(this)">✕</span>
+        </div>
+        <div class="w-body">
+          <span class="w-icon-big">${cfg.icon}</span>
+          <span class="w-msg">${cfg.msg.replace(/\n/g,'<br>')}</span>
+        </div>
+        <div class="w-footer">
+          <button class="w-btn" onclick="closeErrWin(this)">${cfg.btn}</button>
+          ${cfg.btn2 ? `<button class="w-btn" onclick="closeErrWin(this)">${cfg.btn2}</button>` : ''}
+        </div>`;
+      return w;
+    }
+
+    function buildWinXP(cfg, x, y) {
+      const w = document.createElement('div');
+      w.className = 'err-win winxp';
+      w.style.left = x + 'px'; w.style.top = y + 'px';
+      w.innerHTML = `
+        <div class="w-titlebar">
+          <span class="w-title">⚠️ ${cfg.title}</span>
+          <span class="w-close" onclick="closeErrWin(this)">✕</span>
+        </div>
+        <div class="w-body">
+          <span class="w-icon-big">${cfg.icon}</span>
+          <span class="w-msg">${cfg.msg.replace(/\n/g,'<br>')}</span>
+        </div>
+        <div class="w-footer">
+          <button class="w-btn" onclick="closeErrWin(this)">${cfg.btn}</button>
+          ${cfg.btn2 ? `<button class="w-btn" onclick="closeErrWin(this)">${cfg.btn2}</button>` : ''}
+        </div>`;
+      return w;
+    }
+
+    function buildMac(cfg, x, y) {
+      const w = document.createElement('div');
+      w.className = 'err-win winmac';
+      w.style.left = x + 'px'; w.style.top = y + 'px';
+      w.innerHTML = `
+        <div class="w-titlebar">
+          <span class="mac-dot mac-close"  onclick="closeErrWin(this)"></span>
+          <span class="mac-dot mac-min"></span>
+          <span class="mac-dot mac-max"></span>
+          <span class="mac-title">${cfg.title}</span>
+        </div>
+        <div class="w-body">
+          <span class="w-icon-big">${cfg.icon}</span>
+          <div class="w-msg-title">${cfg.msgTitle}</div>
+          <div class="w-msg-sub">${cfg.msgSub.replace(/\n/g,'<br>')}</div>
+        </div>
+        <div class="w-footer">
+          ${cfg.btn2 ? `<button class="w-btn secondary" onclick="closeErrWin(this)">${cfg.btn2}</button>` : ''}
+          <button class="w-btn" onclick="closeErrWin(this)">${cfg.btn}</button>
+        </div>`;
+      return w;
+    }
+
+    function randPos() {
+      const W = window.innerWidth, H = window.innerHeight;
+      const winW = Math.min(340, W * 0.90), winH = 160;
+      /* divide screen into a loose grid of zones so windows don't all pile up */
+      const cols = 3, rows = 4;
+      const zone = Math.floor(Math.random() * cols * rows);
+      const col  = zone % cols, row = Math.floor(zone / cols);
+      const zW   = W / cols, zH = H / rows;
+      return {
+        x: Math.max(4, Math.min(W - winW - 4, col * zW + Math.random() * (zW - winW))),
+        y: Math.max(4, Math.min(H - winH - 4, row * zH + Math.random() * (zH - winH))),
+      };
+    }
+
+    function spawnErrorWindows() {
+      noWindowsClosedCount  = 0;
+      noWindowsSpawnedCount = ERROR_DIALOGS.length;
+      ERROR_DIALOGS.forEach((cfg, i) => {
+        setTimeout(() => {
+          const { x, y } = randPos();
+          let win;
+          if      (cfg.style === 'win95') win = buildWin95(cfg, x, y);
+          else if (cfg.style === 'winxp') win = buildWinXP(cfg, x, y);
+          else                            win = buildMac  (cfg, x, y);
+          win.dataset.noWindow = '1';  /* tracked for Peter Special */
+          makeDraggable(win);
+          makeDodgy(win);
+          document.body.appendChild(win);
+          activeErrors.push(win);
+          playErrorBeep();
+        }, 1500 + i * 220);  /* 1.5 s initial delay, then stagger */
+      });
+    }
+
+    function clearErrorWindows() {
+      activeErrors.forEach(w => { if (w.parentNode) w.parentNode.removeChild(w); });
+      activeErrors = [];
+    }
+
+    /* ── Dodgy windows — flee the cursor (mouse + touch) ── */
+    function makeDodgy(el) {
+      function dodge() {
+        if (Math.random() > 0.5) return;   /* 50% chance to dodge */
+        const W = window.innerWidth, H = window.innerHeight;
+        const r = el.getBoundingClientRect();
+        const nx = Math.max(4, Math.min(W - r.width  - 4,
+          (r.left < W / 2 ? W * 0.5 : 0) + Math.random() * W * 0.45));
+        const ny = Math.max(4, Math.min(H - r.height - 4,
+          (r.top  < H / 2 ? H * 0.5 : 0) + Math.random() * H * 0.45));
+        el.style.transition = 'left 0.13s cubic-bezier(0.175,0.885,0.32,1.8), top 0.13s cubic-bezier(0.175,0.885,0.32,1.8)';
+        el.style.left = nx + 'px';
+        el.style.top  = ny + 'px';
+        playHover();
+      }
+      el.addEventListener('mouseenter', dodge);
+      el.addEventListener('touchstart', e => { e.preventDefault(); dodge(); }, { passive: false });
+    }
+
+    /* drag — mouse + touch */
+    function makeDraggable(el) {
+      let ox = 0, oy = 0, mx = 0, my = 0;
+      const bar = el.querySelector('.w-titlebar') || el.querySelector('.wmp-titlebar');
+      if (!bar) return;
+
+      function move(cx, cy) {
+        ox = mx - cx; oy = my - cy;
+        mx = cx; my = cy;
+        el.style.transition = 'none';
+        el.style.top  = (el.offsetTop  - oy) + 'px';
+        el.style.left = (el.offsetLeft - ox) + 'px';
+      }
+
+      /* mouse */
+      bar.addEventListener('mousedown', e => {
+        mx = e.clientX; my = e.clientY;
+        document.onmousemove = ev => move(ev.clientX, ev.clientY);
+        document.onmouseup   = () => { document.onmousemove = null; document.onmouseup = null; };
+      });
+
+      /* touch */
+      bar.addEventListener('touchstart', e => {
+        e.preventDefault();
+        mx = e.touches[0].clientX; my = e.touches[0].clientY;
+      }, { passive: false });
+      bar.addEventListener('touchmove', e => {
+        e.preventDefault();
+        move(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+    }
+
+    /* small error beep */
+    function playErrorBeep() {
+      const ac = getAC(), d = getMaster(), t = ac.currentTime;
+      note(880, 'square', t,      0.10, 0.09, d);
+      note(440, 'square', t+0.12, 0.10, 0.09, d);
+    }
+
+    /* ── FLASHBANG ── */
+    function playBangSound() {
+      const ac = getAC(), d = getMaster(), t = ac.currentTime;
+      /* deep explosive thud */
+      const kick = ac.createOscillator(), kg = ac.createGain();
+      kick.type = 'sine';
+      kick.frequency.setValueAtTime(220, t);
+      kick.frequency.exponentialRampToValueAtTime(25, t + 0.25);
+      kg.gain.setValueAtTime(1.4, t);
+      kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.30);
+      kick.connect(kg); kg.connect(d); kick.start(t); kick.stop(t + 0.32);
+      /* white-noise blast */
+      noiseBurst(t, 0.18, 8000, 1.0, d);
+      noiseBurst(t, 0.35, 600,  0.7, d);
+      /* high crack transient */
+      note(3200, 'square', t, 0.06, 0.5, d);
+      /* body rumble */
+      note(60, 'sine', t + 0.04, 0.28, 0.6, d);
+    }
+
+    function triggerBang(btn) {
+      playThud();
+      playBangSound();
+      /* white flash */
+      const fb = document.getElementById('flashbang');
+      fb.classList.remove('bang');
+      void fb.offsetWidth; /* reflow to restart animation */
+      fb.classList.add('bang');
+      /* button shake */
+      if (btn) {
+        btn.classList.remove('shaking');
+        void btn.offsetWidth;
+        btn.classList.add('shaking');
+        setTimeout(() => btn.classList.remove('shaking'), 400);
+      }
+    }
+
+    /* ══════════════════════════════════════════
+       T&C ACCEPT — CHAOS MODE
+       ══════════════════════════════════════════ */
+
+    /* speed up the sequencer by reducing step duration */
+    function speedUpMusic() {
+      musicSpeed += 0.05;
+      STEP_DUR_M  = ((60 / BPM_MUSIC) / 4) / musicSpeed;
+    }
+
+    /* fire a coloured flash overlay */
+    const CHAOS_COLORS = ['#ff0000','#00ff00','#0044ff','#ff00ff','#00ffff','#ffff00','#ff6600','#ffffff'];
+    function chaosColorFlash() {
+      const el = document.createElement('div');
+      el.className = 'chaos-flash';
+      el.style.background = CHAOS_COLORS[Math.floor(Math.random() * CHAOS_COLORS.length)];
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 500);
+    }
+
+    /* shake the whole page */
+    function shakeScreen() {
+      document.body.classList.remove('shaking');
+      void document.body.offsetWidth;
+      document.body.classList.add('shaking');
+      setTimeout(() => document.body.classList.remove('shaking'), 600);
+    }
+
+    /* random chaos sound — picks one of several effects */
+    function playChaosSound(index) {
+      const ac = getAC(), d = getMaster(), t = ac.currentTime;
+      const pick = index % 8;
+      if (pick === 0) { /* rising siren */
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(200, t); o.frequency.linearRampToValueAtTime(1400, t + 0.4);
+        g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+        o.connect(g); g.connect(d); o.start(t); o.stop(t + 0.5);
+      } else if (pick === 1) { /* descending bloop */
+        note(1200, 'sine', t, 0.3, 0.25, d);
+        note(600,  'sine', t+0.1, 0.25, 0.2, d);
+        note(300,  'sine', t+0.22, 0.25, 0.18, d);
+      } else if (pick === 2) { /* laser zap */
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'square';
+        o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(80, t + 0.2);
+        g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        o.connect(g); g.connect(d); o.start(t); o.stop(t + 0.25);
+      } else if (pick === 3) { /* noise hit */
+        noiseBurst(t, 0.12, 5000, 0.6, d);
+        noiseBurst(t, 0.25, 200,  0.4, d);
+      } else if (pick === 4) { /* pinball ding */
+        note(1047, 'sine', t,      0.15, 0.3, d);
+        note(1319, 'sine', t+0.07, 0.15, 0.3, d);
+        note(1568, 'sine', t+0.14, 0.15, 0.3, d);
+      } else if (pick === 5) { /* air horn */
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sawtooth'; o.frequency.value = 233;
+        g.gain.setValueAtTime(0.5, t); g.gain.setValueAtTime(0.5, t+0.3);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+        o.connect(g); g.connect(d); o.start(t); o.stop(t + 0.5);
+      } else if (pick === 6) { /* retro blip burst */
+        [0,0.06,0.12,0.18].forEach((off,i) => note(440+i*110, 'square', t+off, 0.07, 0.2, d));
+      } else { /* deep boom */
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(80, t); o.frequency.exponentialRampToValueAtTime(20, t+0.5);
+        g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+        o.connect(g); g.connect(d); o.start(t); o.stop(t + 0.6);
+        noiseBurst(t, 0.15, 300, 0.5, d);
+      }
+    }
+
+    let tcClickCount = 0;
+
+    function acceptTC(btn) {
+      tcClickCount++;
+
+      /* flash the button label */
+      btn.textContent = ['🎉 NICE!', '🔥 AGAIN!', '💥 MORE!', '🤑 YES YES!'][Math.min(tcClickCount-1,3)];
+
+      /* speed up music */
+      speedUpMusic();
+
+      /* rapid colour flashes */
+      const flashCount = Math.min(4 + tcClickCount, 12);
+      for (let i = 0; i < flashCount; i++) {
+        setTimeout(chaosColorFlash, i * 60);
+      }
+
+      /* screen shake */
+      setTimeout(shakeScreen, 80);
+
+      /* white flashbang */
+      setTimeout(() => {
+        const fb = document.getElementById('flashbang');
+        fb.classList.remove('bang'); void fb.offsetWidth; fb.classList.add('bang');
+      }, 40);
+
+      /* barrage of sounds */
+      const soundCount = Math.min(3 + tcClickCount, 8);
+      for (let i = 0; i < soundCount; i++) {
+        setTimeout(() => playChaosSound(tcClickCount + i), i * 90);
+      }
+
+      /* spawn a few extra error-style windows */
+      const extraMsgs = [
+        { style:'win95', title:'📜 Terms & Conditions', icon:'📜', msg:'You have agreed to everything.\nEverything. Good luck.', btn:'OK' },
+        { style:'winxp', title:'Legal Notice', icon:'⚖️', msg:'Peter is now legally obligated\nto get a new job. Clause 47b.', btn:'Understood', btn2:'Appeal' },
+        { style:'winmac', title:'Notification', icon:'🎊', msgTitle:'Agreement Accepted!', msgSub:'You clicked YES.\nThere is no going back now.', btn:'Noted' },
+      ];
+      const pick = extraMsgs[tcClickCount % extraMsgs.length];
+      setTimeout(() => {
+        const safeW = Math.min(340, window.innerWidth * 0.90);
+        const rx = Math.max(4, Math.random() * (window.innerWidth  - safeW - 4));
+        const ry = Math.max(4, Math.random() * (window.innerHeight - 200  - 4));
+        let w;
+        if      (pick.style === 'win95') w = buildWin95(pick, rx, ry);
+        else if (pick.style === 'winxp') w = buildWinXP(pick, rx, ry);
+        else                             w = buildMac  (pick, rx, ry);
+        makeDraggable(w);
+        document.body.appendChild(w);
+        activeErrors.push(w);
+      }, 300);
+
+      /* after many clicks, hide the banner */
+      if (tcClickCount >= 5) {
+        const banner = document.getElementById('tc-banner');
+        banner.classList.add('gone');
+        setTimeout(() => banner.remove(), 500);
+      }
+    }
+
+    /* ── Generate stars ── */
+    const starsEl = document.getElementById('stars');
+    for (let i = 0; i < 80; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 3 + 1;
+      s.style.cssText = `
+        left:${Math.random()*100}%;
+        top:${Math.random()*100}%;
+        width:${size}px; height:${size}px;
+        --d:${(Math.random()*3+1).toFixed(1)}s;
+        animation-delay:${(Math.random()*4).toFixed(1)}s;
+      `;
+      starsEl.appendChild(s);
+    }
+
+    /* ── Generate marquee bulbs ── */
+    function makeBulbs(id, count) {
+      const el = document.getElementById(id);
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement('div');
+        b.className = 'bulb';
+        b.style.animationDelay = (i % 2 === 0 ? 0 : 0.6) + 's';
+        el.appendChild(b);
+      }
+    }
+    makeBulbs('bulbs-top',   16);
+    makeBulbs('bulbs-bot',   16);
+    makeBulbs('bulbs-left',   8);
+    makeBulbs('bulbs-right',  8);
+
+    /* ── Confetti ── */
+    const canvas  = document.getElementById('confetti');
+    const ctx     = canvas.getContext('2d');
+    let particles = [];
+    let animId    = null;
+
+    function resizeCanvas() {
+      canvas.width  = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function spawnConfetti(type) {
+      particles = [];
+      const colors = type === 'yes'
+        ? ['#22ff22','#66ff66','#aaff00','#ffe066','#ffffff']
+        : ['#ff2222','#ff6666','#ff9900','#ffff00','#ffffff'];
+      for (let i = 0; i < 180; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -20,
+          vx: (Math.random() - 0.5) * 6,
+          vy: Math.random() * 4 + 2,
+          color: colors[Math.floor(Math.random()*colors.length)],
+          size: Math.random() * 10 + 5,
+          angle: Math.random() * 360,
+          spin: (Math.random() - 0.5) * 8,
+          shape: Math.random() > 0.5 ? 'rect' : 'circle',
+          alpha: 1
+        });
+      }
+    }
+
+    function drawConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        if (p.shape === 'rect') {
+          ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size/3, 0, Math.PI*2);
+          ctx.fill();
+        }
+        ctx.restore();
+        p.x    += p.vx;
+        p.y    += p.vy;
+        p.vy   += 0.07;
+        p.angle+= p.spin;
+        if (p.y > canvas.height * 0.7) p.alpha -= 0.012;
+      });
+      particles = particles.filter(p => p.alpha > 0);
+      if (particles.length > 0) animId = requestAnimationFrame(drawConfetti);
+    }
+
+    /* ── Reveal ── */
+    function reveal(choice) {
+      const overlay = document.getElementById('result-overlay');
+      const box     = document.getElementById('result-box');
+      const emoji   = document.getElementById('result-emoji');
+      const word    = document.getElementById('result-word');
+      const sub     = document.getElementById('result-sub');
+
+      box.className = 'result-box ' + (choice === 'yes' ? 'yes-result' : 'no-result');
+
+      if (choice === 'yes') {
+        emoji.textContent = '💼✨';
+        word.textContent  = 'YES!';
+        sub.textContent   = "Peter, it's time. New beginnings await!";
+      } else {
+        emoji.textContent = '🛑😤';
+        word.textContent  = 'NO!';
+        sub.textContent   = "Stay put, Peter. Not yet.";
+      }
+
+      overlay.classList.add('show');
+
+      /* 🔊 Sound */
+      if (choice === 'yes') {
+        playYesFanfare();
+      } else {
+        playNoBuzzer();
+        if (peterSpecialReady && !peterSpecialFired) {
+          /* ✨ ONE-OFF Peter Special — all windows were manually closed */
+          peterSpecialFired = true;
+          overlay.classList.remove('show'); /* hide result box */
+          triggerPeterSpecial();
+        } else {
+          /* Normal NO path */
+          peterSpecialReady   = false;
+          noWindowsClosedCount  = 0;
+          noWindowsSpawnedCount = 0;
+          setTimeout(spawnErrorWindows, 600); /* windows fade in after 600ms + 3s internal delay */
+        }
+      }
+
+      if (animId) cancelAnimationFrame(animId);
+      spawnConfetti(choice);
+      drawConfetti();
+    }
+
+    function reset() {
+      playReset();
+      document.getElementById('result-overlay').classList.remove('show');
+      clearErrorWindows();
+      closeWMP();
+      if (animId) cancelAnimationFrame(animId);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = [];
+    }
+
+    /* ══════════════════════════════════════════
+       PETER SPECIAL — triggered when all NO
+       windows are manually closed then NO again
+       ══════════════════════════════════════════ */
+
+    let peterSpecialReady   = false;
+    let noWindowsClosedCount  = 0;
+    let noWindowsSpawnedCount = 0;
+    let peterSpecialFired   = false;
+
+    /* Replaces inline remove() — tracks manual closure */
+    function closeErrWin(el) {
+      const win = el.closest('.err-win');
+      if (!win) return;
+      playErrorBeep();
+      const wasNoWindow = win.dataset.noWindow === '1';
+      win.remove();
+      const idx = activeErrors.indexOf(win);
+      if (idx > -1) activeErrors.splice(idx, 1);
+      if (wasNoWindow) {
+        noWindowsClosedCount++;
+        if (noWindowsSpawnedCount > 0 && noWindowsClosedCount >= noWindowsSpawnedCount) {
+          peterSpecialReady = true; /* ALL windows closed — arm the special */
+        }
+      }
+    }
+
+    /* ── Sad synthesized violin note (sawtooth + vibrato + warm LP) ── */
+    function playSadViolinNote(freq, startT, dur, vol) {
+      const ac = getAC(), d = getMaster();
+      const osc  = ac.createOscillator();
+      const vib  = ac.createOscillator();
+      const vMod = ac.createGain();
+      const filt = ac.createBiquadFilter();
+      const g    = ac.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, startT);
+
+      /* vibrato LFO */
+      vib.type = 'sine'; vib.frequency.value = 5.2;
+      vMod.gain.setValueAtTime(0, startT);
+      vMod.gain.linearRampToValueAtTime(freq * 0.018, startT + 0.12);
+      vib.connect(vMod); vMod.connect(osc.frequency);
+
+      /* warm low-pass */
+      filt.type = 'lowpass'; filt.frequency.value = 2400; filt.Q.value = 1.8;
+
+      /* slow attack, gentle release */
+      g.gain.setValueAtTime(0, startT);
+      g.gain.linearRampToValueAtTime(vol, startT + 0.09);
+      g.gain.setValueAtTime(vol, startT + dur - 0.12);
+      g.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+
+      osc.connect(filt); filt.connect(g); g.connect(d);
+      vib.start(startT); osc.start(startT);
+      vib.stop(startT + dur + 0.1); osc.stop(startT + dur + 0.1);
+    }
+
+    /* ── Full sad violin melody — D minor descending ── */
+    function startSadViolin() {
+      const ac = getAC();
+      const t  = ac.currentTime + 0.25;
+      const b  = 0.60; /* slow beat */
+
+      /* D minor descending — two phrases */
+      const melody = [
+        {f:293.66, d:b*2},  {f:261.63, d:b*1.5}, {f:233.08, d:b},
+        {f:220.00, d:b*1.5},{f:196.00, d:b},      {f:174.61, d:b*2},
+        {f:164.81, d:b},    {f:146.83, d:b*3.5},
+        {f:0,      d:b*0.5},
+        {f:587.33, d:b*2},  {f:523.25, d:b*1.5}, {f:466.16, d:b},
+        {f:440.00, d:b*2},  {f:392.00, d:b*1.5}, {f:349.23, d:b},
+        {f:329.63, d:b*4},
+      ];
+
+      let cur = t;
+      melody.forEach(({f, d}) => {
+        if (f > 0) playSadViolinNote(f, cur, d * 0.88, 0.20);
+        cur += d;
+      });
+    }
+
+    /* ── Typing animation for WMP caption ── */
+    function startWMPTyping() {
+      const wrap   = document.getElementById('wmp-typing');
+      const cursor = document.getElementById('wmp-cursor');
+      const text   = 'You had a chance, Peter\u2026 and you still said no.';
+      let i = 0;
+      wrap.textContent = '';
+      wrap.appendChild(cursor);
+      const iv = setInterval(() => {
+        if (i < text.length) {
+          wrap.insertBefore(document.createTextNode(text[i]), cursor);
+          i++;
+        } else {
+          clearInterval(iv);
+          setTimeout(() => {
+            document.getElementById('wmp-blurb').classList.add('visible');
+            startSadViolin(); /* second pass of violin for the blurb */
+          }, 900);
+        }
+      }, 52);
+    }
+
+    /* ── WMP fake progress bar ── */
+    let wmpProgIv = null;
+    function startWMPProgress() {
+      const fill    = document.getElementById('wmp-progress');
+      const timeEl  = document.getElementById('wmp-time-cur');
+      let secs      = 0;
+      const total   = 227; /* 3:47 */
+      wmpProgIv = setInterval(() => {
+        secs = Math.min(secs + 1, total);
+        fill.style.width = (secs / total * 100) + '%';
+        const m = Math.floor(secs / 60), s = secs % 60;
+        timeEl.textContent = m + ':' + String(s).padStart(2, '0');
+        if (secs >= total) clearInterval(wmpProgIv);
+      }, 1000);
+    }
+
+    /* ── Build visualiser bars ── */
+    function buildWMPVis() {
+      const vis = document.getElementById('wmp-vis');
+      vis.innerHTML = '';
+      for (let i = 0; i < 32; i++) {
+        const bar = document.createElement('span');
+        const h   = (4 + Math.random() * 28).toFixed(0) + 'px';
+        bar.style.setProperty('--vh', h);
+        bar.style.setProperty('--vd', (0.4 + Math.random() * 1.2).toFixed(2) + 's');
+        bar.style.animationDelay = (Math.random() * 1.2).toFixed(2) + 's';
+        vis.appendChild(bar);
+      }
+    }
+
+    /* ── Show the WMP window ── */
+    function showWMPWindow() {
+      buildWMPVis();
+      /* reset typing area */
+      const wrap = document.getElementById('wmp-typing');
+      wrap.textContent = '';
+      const cur = document.createElement('span');
+      cur.className = 'wmp-cursor'; cur.id = 'wmp-cursor'; cur.textContent = '|';
+      wrap.appendChild(cur);
+      document.getElementById('wmp-blurb').classList.remove('visible');
+      document.getElementById('wmp-progress').style.width = '0%';
+      document.getElementById('wmp-time-cur').textContent = '0:00';
+
+      document.getElementById('wmp-overlay').classList.add('show');
+      document.getElementById('wmp-window').classList.add('show');
+      makeDraggable(document.getElementById('wmp-window'));
+      startWMPTyping();
+      startWMPProgress();
+    }
+
+    /* ── Close WMP ── */
+    function closeWMP() {
+      document.getElementById('wmp-overlay').classList.remove('show');
+      document.getElementById('wmp-window').classList.remove('show');
+      if (wmpProgIv) { clearInterval(wmpProgIv); wmpProgIv = null; }
+    }
+
+    /* ── Trigger Peter Special ── */
+    function triggerPeterSpecial() {
+      stopMusic();
+      clearErrorWindows();
+      document.getElementById('result-overlay').classList.remove('show');
+      /* brief silence then mournful violin */
+      setTimeout(startSadViolin, 300);
+      /* WMP window slides in */
+      setTimeout(showWMPWindow, 800);
+    }
+  </script>
+</body>
+</html>
